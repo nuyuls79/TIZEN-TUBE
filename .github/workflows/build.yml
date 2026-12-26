@@ -2,17 +2,20 @@ name: Build Android app test
 
 on:
   push:
+    branches:
+      - main
     tags:
-      - v*.*.*
+      - 'v*.*.*'
+  workflow_dispatch:  # Menambahkan pemicu manual
 
 jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Cache Gradle and wrapper
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
@@ -46,16 +49,18 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Upload Release build to artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: release-artifacts
           path: androidApp/app/build/outputs/apk/debug/
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           tag_name: ${{ env.RELEASE_VERSION }}
           files: |
             androidApp/app/build/outputs/apk/debug/app-armeabi-v7a-debug.apk
             androidApp/app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
